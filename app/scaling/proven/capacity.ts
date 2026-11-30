@@ -115,7 +115,8 @@ const PASS_RATIO = 0.95;
 const CONCURRENCY = 6;
 const SCENARIO = /^(glamsterdam-)?sustained-(\d+)mgas$/;
 const WORKLOADS = Object.keys(PAYLOADS) as Workload[];
-type Candidate = { meta: BenchmarkRun; kind: 'main' | 'glamsterdam'; mgas: number; workload: Workload };
+// `root` is the `<host>/output/` prefix of the index that listed the run; its files live there too.
+type Candidate = { meta: BenchmarkRun; kind: 'main' | 'glamsterdam'; mgas: number; workload: Workload; root: string };
 
 // Run outputs never change once written. `null` marks a run that does not count: not built from
 // main, or written before the step pipeline.
@@ -124,23 +125,29 @@ const detailCache = new Map<string, Pick<Run, 'replay' | 'proofNode' | 'da' | 's
 
 export const runHref = (run: Run) => `/scaling/runs/bench/${encodeURIComponent(run.id)}`;
 
+/** `baseUrl` is one benchmark host or a comma-separated list; their runs are merged. */
 export async function loadProvenCapacity(
   baseUrl: string,
   fetchImpl: typeof fetch = fetch,
   now: number = Date.now(),
 ): Promise<ProvenCapacity> {
-  const root = baseUrl.replace(/\/*$/, '/output/');
-  // The index changes after every run; revalidate instead of trusting a heuristically fresh cached copy.
-  const res = await fetchImpl(`${root}metadata.json`, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`Failed to fetch metadata: ${res.status} ${res.statusText}`);
+  const roots = baseUrl.split(',').map((url) => url.trim()).filter(Boolean).map((url) => url.replace(/\/*$/, '/output/'));
+  // Every index must load: a missing host would silently understate proven capacity.
+  const indexes = await Promise.all(roots.map(async (root) => {
+    // The index changes after every run; revalidate instead of trusting a heuristically fresh cached copy.
+    const res = await fetchImpl(`${root}metadata.json`, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`Failed to fetch metadata from ${root}: ${res.status} ${res.statusText}`);
+    return candidates(await res.json(), root);
+  }));
+  const byDir = new Map(indexes.flat().map((c) => [c.meta.outputDir, c]));
   const runs: Run[] = [];
   const glamRuns: Run[] = [];
   const unknown: string[] = [];
   const failedGlamRuns = new Map<string, number>();
-  await forEachLimit(candidates(await res.json()), CONCURRENCY, async (candidate) => {
+  await forEachLimit([...byDir.values()], CONCURRENCY, async (candidate) => {
     const { meta, kind } = candidate;
     try {
-      if (!runCache.has(meta.outputDir)) runCache.set(meta.outputDir, await loadRun(root, candidate, fetchImpl));
+      if (!runCache.has(meta.outputDir)) runCache.set(meta.outputDir, await loadRun(candidate, fetchImpl));
       const run = runCache.get(meta.outputDir);
       if (run) (kind === 'glamsterdam' ? glamRuns : runs).push(run);
     } catch {
@@ -161,7 +168,7 @@ export async function loadProvenCapacity(
   const selected = new Set(WORKLOADS.flatMap((w) => [provenAt(of(runs, w), now)?.run, latestDa(of(runs, w))]).filter((r) => r !== undefined));
   await forEachLimit([...selected], CONCURRENCY, async (run) => {
     try {
-      if (!detailCache.has(run.outputDir)) detailCache.set(run.outputDir, await loadDetails(root, run, fetchImpl));
+      if (!detailCache.has(run.outputDir)) detailCache.set(run.outputDir, await loadDetails(byDir.get(run.outputDir)!.root, run, fetchImpl));
     } catch {
       unknown.push(run.outputDir);
     }
@@ -184,7 +191,7 @@ export async function loadProvenCapacity(
   };
 }
 
-function candidates({ runs }: BenchmarkRuns): Candidate[] {
+function candidates({ runs }: BenchmarkRuns, root: string): Candidate[] {
   const payloads: string[] = Object.values(PAYLOADS);
   const byDir = new Map<string, Candidate>();
   for (const run of runs) {
@@ -201,6 +208,7 @@ function candidates({ runs }: BenchmarkRuns): Candidate[] {
         kind: scenario[1] ? 'glamsterdam' : 'main',
         workload: WORKLOADS.find((w) => PAYLOADS[w] === c.TransactionPayload)!,
         mgas: Number(scenario[2]),
+        root,
       });
     }
   }
@@ -214,8 +222,8 @@ async function getJson(fetchImpl: typeof fetch, url: string) {
   return res.json().catch(() => null);
 }
 
-async function loadRun(root: string, candidate: Candidate, fetchImpl: typeof fetch): Promise<Run | null> {
-  const { meta, kind, mgas } = candidate;
+async function loadRun(candidate: Candidate, fetchImpl: typeof fetch): Promise<Run | null> {
+  const { meta, kind, mgas, root } = candidate;
   const get = (file: string) => getJson(fetchImpl, `${root}${meta.outputDir}/${file}`);
   const [pipeline, provenance] = await Promise.all([get('pipeline-result.json'), get('provenance.json')]);
   const source = provenance?.source;

@@ -50,7 +50,7 @@ const STORAGE = {
 };
 
 // Run outputs are cached by outputDir across calls, so every test uses its own dirs.
-function load(specs: Spec[]) {
+function serve(specs: Spec[], host = 'https://bench.example') {
   const metadata = {
     runs: specs.map((s) => ({
       outputDir: s.dir,
@@ -65,7 +65,7 @@ function load(specs: Spec[]) {
     })),
   };
   const fetchImpl = async (url: string) => {
-    const path = url.replace('https://bench.example/output/', '');
+    const path = url.replace(`${host}/output/`, '');
     if (path === 'metadata.json') return Response.json(metadata);
     const [dir, ...rest] = path.split('/');
     const file = rest.join('/');
@@ -88,7 +88,11 @@ function load(specs: Spec[]) {
     if (s.ref === null) return new Response(HTML);
     return Response.json({ source: { repository: 'base/base', ref: s.ref ?? 'main', revision: `rev-${dir}` } });
   };
-  return loadProvenCapacity('https://bench.example', fetchImpl as typeof fetch, NOW);
+  return fetchImpl;
+}
+
+function load(specs: Spec[]) {
+  return loadProvenCapacity('https://bench.example', serve(specs) as typeof fetch, NOW);
 }
 
 it('counts only pipeline runs built from main, with their steps, replays and DA result', async () => {
@@ -358,6 +362,30 @@ it('fetches replay, proof-node and DA files only for proven and latest-DA runs',
   expect(da.mix?.outputDir).toBe('sel-300');
   const details = fetched.filter((p) => /replay-result|da-result/.test(p)).map((p) => p.split('/')[0]);
   expect([...new Set(details)].toSorted()).toEqual(['sel-200', 'sel-300']);
+});
+
+it('merges runs from every comma-separated host and reads each run from its own host', async () => {
+  const one = serve([{ dir: 'multi-one-200', mgas: 200, daysAgo: 2 }], 'https://bench-1.example');
+  const two = serve([{ dir: 'multi-two-400', mgas: 400, daysAgo: 1 }], 'https://bench-2.example');
+  const fetched: string[] = [];
+  const fetchImpl = async (url: string) => {
+    fetched.push(url);
+    return url.startsWith('https://bench-2.example/') ? two(url) : one(url);
+  };
+  const { current, mainRuns } = await loadProvenCapacity('https://bench-1.example, https://bench-2.example/', fetchImpl as typeof fetch, NOW);
+
+  expect(current.mix?.mgas).toBe(400);
+  expect(current.mix?.run.outputDir).toBe('multi-two-400');
+  expect(mainRuns.map((r) => r.outputDir).sort()).toEqual(['multi-one-200', 'multi-two-400']);
+  expect(fetched.filter((u) => u.includes('/multi-two-400/')).every((u) => u.startsWith('https://bench-2.example/output/'))).toBe(true);
+  expect(fetched.filter((u) => u.includes('/multi-one-200/')).every((u) => u.startsWith('https://bench-1.example/output/'))).toBe(true);
+});
+
+it('fails when any host index cannot be loaded', async () => {
+  const one = serve([{ dir: 'multi-ok-200', mgas: 200, daysAgo: 1 }], 'https://bench-1.example');
+  const fetchImpl = async (url: string) => (url.startsWith('https://bench-2.example/') ? new Response('down', { status: 503 }) : one(url));
+
+  await expect(loadProvenCapacity('https://bench-1.example,https://bench-2.example', fetchImpl as typeof fetch, NOW)).rejects.toThrow('https://bench-2.example/output/');
 });
 
 it('revalidates the run index instead of trusting a cached copy', async () => {
