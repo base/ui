@@ -1,7 +1,7 @@
 // Watches vibenet's block stream so a transaction's inclusion can be reported
 // in chain time. Two subscriptions on one WebSocket: `newHeads` keeps the
 // newest block (the anchor a broadcast is measured from, and the source of
-// each block's Cobalt `timestampMs`), and `transactionReceipts` delivers every
+// each block's Denim `timestampMs`), and `transactionReceipts` delivers every
 // receipt the moment its block is sealed, so a waiter resolves without polling.
 // When the socket is unavailable the watcher polls `eth_getTransactionReceipt`
 // over HTTP instead; there is then no anchor, so only block and slot are shown.
@@ -17,7 +17,7 @@ type Hex = `0x${string}`;
 export type WatchedHead = {
   number: number;
   hash: Hex | null;
-  /** Cobalt millisecond timestamp, or null on chains without it. */
+  /** Denim millisecond timestamp, or null on chains without it. */
   timestampMs: number | null;
 };
 

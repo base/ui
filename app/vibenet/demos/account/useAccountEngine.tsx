@@ -356,7 +356,7 @@ function useAccountEngineCore() {
     txHash ? inclusions.current.get(txHash) : undefined;
 
   // The block watcher: `newHeads` (the anchor a send is measured from, and each
-  // block's Cobalt `timestampMs`) and `transactionReceipts` (the receipt the
+  // block's Denim `timestampMs`) and `transactionReceipts` (the receipt the
   // moment its block is sealed) on one socket, with HTTP receipt polling when
   // the socket is down. Opened on mount so the anchor is warm by the first send.
   const watcher = useRef<ReceiptWatcher | null>(null);
@@ -408,7 +408,7 @@ function useAccountEngineCore() {
     }
     if (!receipt) receipt = { ...pushed, eip8130: parseReceiptFields(pushed) };
     if (!aaReceiptSucceeded(receipt as AaReceiptLike)) throw new TxRevertedError(txHash);
-    // Chain facts: the inclusion block's Cobalt `timestampMs`, from the head
+    // Chain facts: the inclusion block's Denim `timestampMs`, from the head
     // stream when it has the block, else one block read. Timing is decoration,
     // so a failed read is dropped.
     const blockHash = receipt.blockHash as Hex;

@@ -34,7 +34,7 @@ export type VibenetFeature = {
   title: string;
   summary: string;
   status: FeatureStatus;
-  /** Optional availability note, e.g. "Coming in Base Cobalt". */
+  /** Optional availability note, e.g. "Coming soon in Base Everest". */
   availability?: string;
   /** Emphasized release name appended to the availability note. */
   availabilityLabel?: string;

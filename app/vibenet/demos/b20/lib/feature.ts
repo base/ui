@@ -23,13 +23,13 @@ export const B20_FEATURE: VibenetFeature = {
   ],
   secondaryCta: {
     label: 'Specification',
-    href: 'https://docs.base.org/base-chain/specs/reference/b20',
+    href: 'https://docs.base.org/specifications/b20',
     external: true,
   },
   links: [
     {
       label: 'B20 Standard',
-      href: 'https://docs.base.org/base-chain/network-information/b20-token-standard',
+      href: 'https://docs.base.org/build-on-base/issue-rwa/create-an-asset-token',
       external: true,
     },
   ],
