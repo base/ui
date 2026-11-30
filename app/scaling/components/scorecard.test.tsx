@@ -712,15 +712,22 @@ describe('guardrails summary and work', () => {
     expect(text(guardrails(BENCH))).toContain('Met 5');
   });
 
-  it('logs work in progress, then planned, then done, hiding other statuses', () => {
+  // Category summaries and items of the work log, without the mocked help popovers.
+  const groups = (html: string) => html.split('<summary').slice(1).map((g) => text(`<summary${g.split('</summary>')[0]}`));
+  const items = (html: string) => html.replace(/ ?<span class="help">[^<]*<\/span>/g, '').split('<li').slice(1).map((r) => text(`<li${r.split('</li>')[0]}`));
+
+  it('groups work by category, in progress before planned before done, hiding other statuses', () => {
     const work = render({}).work;
-    expect(text(work.split('</thead>')[0])).toContain('StatusWorkImpact categoryEffectLinks');
+    expect(groups(work)).toEqual(['Execution1 in progress', 'DA1 planned', 'Diskno entries', 'Infrano entries']);
+    // Groups with entries start open; empty ones start closed.
+    expect(work.match(/<details[^>]*open=""/g)).toHaveLength(2);
     // The legacy "Research-derived proposal" entry is not shown; the Linear project and evidence of an older entry become links.
-    expect(rows(work)).toEqual([
-      'In ProgressSynthetic unified binaryExecutionabout 20% faster block processing (synthetic demo)Linear · Synthetic run',
-      'PlannedSynthetic blob batching changeDAnot measured yetSynthetic doc',
+    expect(items(work)).toEqual([
+      'Synthetic unified binary· Synthetic ownerLinear · Synthetic runabout 20% faster block processing (synthetic demo)',
+      'Synthetic blob batching changeSynthetic docnot measured yet',
     ]);
     expect(work).toContain('<a class="underline" href="https://example.com/synthetic/linear/project" target="_blank" rel="noreferrer">Linear</a>');
+    expect(text(work)).toContain('No Disk work logged yet.');
     expect(text(work)).not.toMatch(/legacy proposal|Expected effects are not summed/);
   });
 
@@ -729,12 +736,15 @@ describe('guardrails summary and work', () => {
     const [first, second] = snapshot.work;
     snapshot.work = [
       { ...second, status: 'done', category: undefined, links: [{ label: 'Doc', url: 'https://example.com/doc' }, { label: 'Linear', url: 'https://example.com/linear' }] },
-      { ...first, effect: undefined, expected: 'about 10% faster' },
+      { ...first, effect: undefined, expected: 'about 10% faster', status: 'discarded' },
     ];
-    expect(rows(render({}, snapshot).work)).toEqual([
-      'In ProgressSynthetic unified binaryExecutionabout 10% fasterLinear · Synthetic run',
-      'CompletedSynthetic blob batching changeDAnot measured yetDoc · Linear',
+    const work = render({}, snapshot).work;
+    expect(groups(work)).toEqual(['Execution1 discarded', 'DA1 completed', 'Diskno entries', 'Infrano entries']);
+    expect(items(work)).toEqual([
+      'Synthetic unified binary· Synthetic ownerLinear · Synthetic runabout 10% faster',
+      'Synthetic blob batching changeDoc · Linearnot measured yet',
     ]);
+    expect(work).toContain('line-through">Synthetic unified binary');
     snapshot.work = [{ ...first, status: 'Proposed' }];
     expect(text(render({}, snapshot).work)).toContain('No work in progress or planned for this snapshot.');
   });

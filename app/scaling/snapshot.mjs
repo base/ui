@@ -36,7 +36,7 @@
  *   projectId: string, issueId?: string, state: string, progress: number, scopeDone: number,
  *   scopeTotal: number, targetDate?: string, updatedAt: string, url: string
  * }} LinearStatus
- * @typedef {'DA' | 'Disk' | 'Execution' | 'Proving' | 'Latency'} WorkCategory
+ * @typedef {'Execution' | 'DA' | 'Disk' | 'Infra'} WorkCategory
  * @typedef {{
  *   title: string, status: string, category?: WorkCategory, effect?: string | null, links?: Link[],
  *   owner?: string | null, area?: Area, hypothesis?: string, change?: string,
@@ -62,8 +62,8 @@ const TAGS = ['measured', 'modeled', 'estimated', 'not-measured', 'not-modeled',
 const VALUED_TAGS = ['measured', 'modeled', 'estimated'];
 const AREAS = ['da', 'execution', 'state', 'networking'];
 // Work log statuses follow Linear's project states; impact categories are the page's limit names.
-export const WORK_STATUSES = ['in-progress', 'planned', 'done'];
-export const WORK_CATEGORIES = ['DA', 'Disk', 'Execution', 'Proving', 'Latency'];
+export const WORK_STATUSES = ['in-progress', 'planned', 'done', 'discarded'];
+export const WORK_CATEGORIES = ['Execution', 'DA', 'Disk', 'Infra'];
 // Each section renders on its area page, or on the guardrails page for outcomes.
 const SECTION_IDS = ['da', 'execution', 'state', 'outcomes'];
 const INPUT_STATUSES = ['observed', 'configured', 'provisional', 'pending'];

@@ -100,7 +100,7 @@ describe('parseSnapshot', () => {
       { title: 'Bad link', status: 'planned', category: 'DA', effect: 3, links: [{ label: 'Doc', url: 'http://example.com' }] },
     );
     expect(errorsOf(data)).toEqual([
-      'work[4].category: expected one of DA, Disk, Execution, Proving, Latency',
+      'work[4].category: expected one of Execution, DA, Disk, Infra',
       'work[5].category: required without area',
       'work[6].effect: expected string or null',
       'work[6].links[0].url: expected https URL',
