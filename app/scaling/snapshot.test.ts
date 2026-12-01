@@ -107,6 +107,14 @@ describe('parseSnapshot', () => {
     ]);
   });
 
+  it('accepts a major work entry with a why line, and checks both', () => {
+    const data = fixture();
+    data.work.push({ title: 'Synthetic major work', status: 'planned', category: 'Disk', major: true, why: 'Synthetic reason' });
+    expect(errorsOf(data)).toEqual([]);
+    data.work.push({ title: 'Bad major', status: 'planned', category: 'Disk', major: 'yes', why: '' });
+    expect(errorsOf(data)).toEqual(['work[4].why: expected non-empty string', 'work[4].major: expected boolean']);
+  });
+
   it('rejects a missing ceiling area and a duplicate guardrail id', () => {
     const data = fixture();
     data.ceilings.pop();

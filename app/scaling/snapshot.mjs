@@ -40,7 +40,8 @@
  * @typedef {{
  *   title: string, status: string, category?: WorkCategory, effect?: string | null, links?: Link[],
  *   owner?: string | null, area?: Area, hypothesis?: string, change?: string,
- *   expected?: string | null, realized?: string | null, evidence?: Link | null, linear?: LinearStatus | null
+ *   expected?: string | null, realized?: string | null, evidence?: Link | null, linear?: LinearStatus | null,
+ *   major?: boolean, why?: string
  * }} WorkItem
  * @typedef {{
  *   schemaVersion: 2, network: string, collectedAt: string, context: string, windows: Record<string, Window>,
@@ -310,7 +311,8 @@ export function parseSnapshot(data) {
     if (w.area !== undefined) oneOf(w, 'area', path, AREAS);
     if (w.category !== undefined) oneOf(w, 'category', path, WORK_CATEGORIES);
     if (w.area === undefined && w.category === undefined) fail(`${path}.category`, 'required without area');
-    for (const key of ['hypothesis', 'change']) if (w[key] !== undefined) str(w, key, path);
+    for (const key of ['hypothesis', 'change', 'why']) if (w[key] !== undefined) str(w, key, path);
+    if (w.major !== undefined && typeof w.major !== 'boolean') fail(`${path}.major`, 'expected boolean');
     for (const key of ['owner', 'expected', 'realized', 'effect']) if (w[key] !== undefined) nullableStr(w, key, path);
     if (w.evidence != null) link(w.evidence, `${path}.evidence`);
     else if (w.realized != null) fail(`${path}.evidence`, 'required when realized is set');

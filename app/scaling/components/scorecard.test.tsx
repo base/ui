@@ -731,6 +731,24 @@ describe('guardrails summary and work', () => {
     expect(text(work)).not.toMatch(/legacy proposal|Expected effects are not summed/);
   });
 
+  it('features major entries above the groups and pins them first in their group with a badge', () => {
+    const snapshot = fixture();
+    const [first, second] = snapshot.work;
+    snapshot.work = [
+      first,
+      { ...second, category: 'Execution', major: true, why: 'Synthetic reason', owner: 'Synthetic lead', links: undefined },
+      { ...second, title: 'Synthetic discarded major', category: 'Execution', status: 'discarded', major: true },
+    ];
+    const work = render({}, snapshot).work;
+    const [featured] = work.split('<details');
+    expect(text(featured)).toContain('Execution ·Planned');
+    expect(text(featured)).toContain('Synthetic blob batching changeLead: Synthetic leadSynthetic reason');
+    expect(featured).not.toContain('Synthetic discarded major');
+    // Majors come first in their group, ahead of an in-progress entry.
+    const titles = ['Synthetic blob batching changeMajor', 'Synthetic discarded majorMajor', 'Synthetic unified binary'];
+    expect(items(work).map((item, i) => item.startsWith(titles[i]))).toEqual([true, true, true]);
+  });
+
   it('falls back to an older entry’s expected effect and area, and to an empty state', () => {
     const snapshot = fixture();
     const [first, second] = snapshot.work;
