@@ -41,15 +41,15 @@ Machine-readable entry point for agents working with Base Chain network state.
 - Chain ID: `8453`
 - RPC: https://mainnet.base.org
 - Explorer: https://basescan.org
-- Guide: https://docs.base.org/base-chain/quickstart/connecting-to-base
+- Guide: https://docs.base.org/get-started/connect-to-base
 
 ### Base Sepolia
 
 - Chain ID: `84532`
 - RPC: https://sepolia.base.org
 - Explorer: https://sepolia.basescan.org
-- Faucet: https://docs.base.org/base-chain/network-information/network-faucets
-- Guide: https://docs.base.org/base-chain/quickstart/connecting-to-base
+- Faucet: https://docs.base.org/get-started/get-funds
+- Guide: https://docs.base.org/get-started/connect-to-base
 
 ### Vibenet (ephemeral devnet)
 

@@ -1,11 +1,11 @@
 // Inclusion timing for a broadcast transaction, measured on the chain's clock
-// only. Base's Cobalt upgrade (200 ms blocks) stamps every block with a
+// only. Base's Denim upgrade (200 ms blocks) stamps every block with a
 // millisecond `timestampMs`, so a transaction can say which 200 ms slot it
 // landed in and how many blocks after broadcast that was. The latency shown is
 // the inclusion block's timestamp minus the timestamp of the newest block the
 // page had seen when it broadcast: two chain timestamps, never a browser clock,
 // so it is always a multiple of 200 ms and cannot drift with clock skew.
-// Vibenet runs Cobalt today; on chains without it `blockTimestampMs` is null
+// Vibenet runs Denim today; on chains without it `blockTimestampMs` is null
 // and only the block number is shown.
 
 export const BLOCK_INTERVAL_MS = 200;
@@ -13,7 +13,7 @@ export const BLOCK_INTERVAL_MS = 200;
 export type Inclusion = {
   /** Block the transaction was included in. */
   blockNumber: number;
-  /** Block time in unix milliseconds from the Cobalt `timestampMs` field, or null without it. */
+  /** Block time in unix milliseconds from the Denim `timestampMs` field, or null without it. */
   blockTimestampMs: number | null;
   /**
    * Chain time from broadcast to inclusion: the inclusion block's timestamp
@@ -66,7 +66,7 @@ export function inclusionFromChain(
   return { blockNumber, blockTimestampMs, chainMs, blocksAfterSend };
 }
 
-/** The 200 ms slot inside the second: `.000`, `.200`, … or null without Cobalt metadata. */
+/** The 200 ms slot inside the second: `.000`, `.200`, … or null without Denim metadata. */
 export function slotLabel(blockTimestampMs: number | null): string | null {
   if (blockTimestampMs === null) return null;
   return `.${String(blockTimestampMs % 1000).padStart(3, '0')}`;

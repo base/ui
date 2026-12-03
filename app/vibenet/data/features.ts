@@ -25,7 +25,7 @@ export const FEATURES: VibenetFeature[] = [
     secondaryCta: { label: 'Tutorial', href: 'https://docs.base.org/specifications/base-transactions', external: true },
     links: [{ label: 'Specification', href: 'https://docs.base.org/specifications/base-transactions', external: true }],
   },
-  // 200ms Blocks is intentionally absent: it is a Denim roadmap item that has
+  // 200ms Blocks is intentionally absent: Denim ships it on Base Mainnet, but it has
   // not landed on vibenet yet (blocks are still ~2s, `timestampMs` is not on
   // the RPC payload, and the BaseTime predeploy is an uninitialized proxy).
   // Add the feature card back in the same PR that enables it here.

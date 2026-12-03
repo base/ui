@@ -88,15 +88,15 @@ export const DEFAULTS = {
       chainId: 8453,
       rpc: 'https://mainnet.base.org',
       explorer: 'https://basescan.org',
-      guide: 'https://docs.base.org/base-chain/quickstart/connecting-to-base',
+      guide: 'https://docs.base.org/get-started/connect-to-base',
     },
     {
       name: 'Base Sepolia',
       chainId: 84532,
       rpc: 'https://sepolia.base.org',
       explorer: 'https://sepolia.basescan.org',
-      guide: 'https://docs.base.org/base-chain/quickstart/connecting-to-base',
-      faucet: 'https://docs.base.org/base-chain/network-information/network-faucets',
+      guide: 'https://docs.base.org/get-started/connect-to-base',
+      faucet: 'https://docs.base.org/get-started/get-funds',
     },
     {
       name: 'Vibenet (ephemeral devnet)',

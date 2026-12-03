@@ -1,9 +1,9 @@
 // "Landed in 200 ms · block 136,522 · .400" — the inclusion line shown wherever
-// a demo reports a sent transaction. Base's Cobalt upgrade produces a block
+// a demo reports a sent transaction. Base's Denim upgrade produces a block
 // every 200 ms and stamps each with a millisecond timestamp, so a tx can name
 // the slot it landed in. The latency is chain time: the inclusion block's
 // timestamp minus that of the newest block the page had seen at broadcast.
-// Vibenet runs Cobalt today; on chains without it the slot is omitted.
+// Vibenet runs Denim today; on chains without it the slot is omitted.
 
 import { cn } from '../../../components/ui/cn';
 import { Text } from '../../../components/ui/Text';
@@ -11,7 +11,7 @@ import { blocksAfterSendLabel, type Inclusion, latencyLabel, slotLabel } from '.
 
 /**
  * The line under the badge in a transaction result: the claim, in words. Only
- * for blocks that carry Cobalt's millisecond timestamp, so it never shows on a
+ * for blocks that carry Denim's millisecond timestamp, so it never shows on a
  * chain without 200 ms blocks.
  */
 export function InclusionTagline({ inclusion }: { inclusion: Inclusion }) {

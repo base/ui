@@ -13,11 +13,11 @@ const VALIDITY_FEATURE: VibenetFeature = {
   summary:
     'Submit transactions with onchain conditions, then let the sequencer include them only while those conditions are valid.',
   status: 'live',
-  availability: 'Coming soon in ',
+  availability: 'Live since ',
   availabilityLabel: 'Base Cobalt',
   availabilityHref: {
     label: 'Base Cobalt',
-    href: 'https://docs.base.org/base-chain/specs/upgrades/cobalt/overview',
+    href: 'https://docs.base.org/upgrades/cobalt/overview',
     external: true,
   },
   highlights: [
