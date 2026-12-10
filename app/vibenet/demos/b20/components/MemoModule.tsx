@@ -11,6 +11,7 @@ import type { Inclusion } from '../../_shared/inclusion';
 import { TransactionModal, type TxStep } from '../../_shared/TransactionModal';
 import { B20_HELP } from '../lib/glossary';
 import { READ_MEMO_PROMPT } from '../lib/prompts';
+import { assertSufficientBalance } from '../lib/balance';
 import { amount, b20Abi, memoToBytes32 } from '../lib/protocol';
 import type { TokenInfo } from '../lib/types';
 import { CopyPromptButton } from './CopyPromptButton';
@@ -22,6 +23,7 @@ export function MemoModule({
   open,
   onClose,
   token,
+  wallet,
   addressBook,
   onSend,
   inclusionFor,
@@ -29,6 +31,8 @@ export function MemoModule({
   open: boolean;
   onClose: () => void;
   token: TokenInfo | null;
+  /** The sending account; its balance is checked before the transfer is signed. */
+  wallet: Address | null;
   addressBook: AddressBookEntry[];
   onSend: (label: string, to: Address, data: Hex, action: string) => Promise<Hex | null>;
   /** Inclusion timing for a landed hash — which 200 ms block, how fast. */
@@ -59,8 +63,10 @@ export function MemoModule({
   };
 
   const submit = async () => {
-    if (!token) return;
+    if (!token || finalizing) return;
     setError(null);
+    // Busy through the balance read so a double click can't send twice.
+    setFinalizing(true);
     let data: Hex;
     try {
       const m = memoToBytes32(memo);
@@ -68,12 +74,13 @@ export function MemoModule({
       if (v <= 0n) throw new Error('Enter an amount greater than zero.');
       if (!isAddress(to)) throw new Error('Paste a valid wallet address for the recipient.');
       data = encodeFunctionData({ abi: b20Abi, functionName: 'transferWithMemo', args: [to, v, m] });
+      if (wallet) await assertSufficientBalance(token, wallet, v);
     } catch (cause) {
       setError(walletErrorMessage(cause));
+      setFinalizing(false);
       return;
     }
     setStep('submitted');
-    setFinalizing(true);
     try {
       const hash = await onSend(
         token.variant === 'stablecoin' ? `Send ${token.symbol} with memo` : 'Transfer with memo',
