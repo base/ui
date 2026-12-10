@@ -60,6 +60,19 @@ export const NAV_ITEMS: NavItem[] = [
   ...(SCALING_ENABLED ? [{ label: 'Scaling', href: '/scaling', icon: 'scaling', enabled: true } as NavItem] : []),
 ];
 
+/**
+ * Map the pathname a route was rendered under to its public URL path.
+ *
+ * Vercel stores the prerendered root page as `/index`, and an ISR regeneration
+ * of `/` renders with `usePathname() === '/index'`. Anything derived from the
+ * pathname (the topbar title, nav highlight) then differs between that cached
+ * HTML and the browser's `/`, which React reports as hydration error #418.
+ */
+export function normalizePathname(pathname: string | null | undefined): string {
+  if (!pathname || pathname === '/index') return '/';
+  return pathname;
+}
+
 /** Prefix match unless `exact` or the href is `/`. */
 export function pathMatches(href: string, pathname: string, exact = false): boolean {
   if (exact || href === '/') return pathname === href;

@@ -6,6 +6,7 @@ import {
   isTopNavActive,
   navActiveParent,
   navHighlightPath,
+  normalizePathname,
   pathMatches,
   titleForPath,
 } from './navigation';
@@ -92,5 +93,24 @@ describe('titleForPath', () => {
     expect(titleForPath('/vibenet/demos/validity')).toBe('Validity Transactions');
     expect(titleForPath('/vibenet/demos/validity/conditional-swaps')).toBe('Conditional Swaps');
     expect(titleForPath('/vibenet/demos/validity/race-the-agent')).toBe('Race the Agent');
+  });
+});
+
+describe('normalizePathname', () => {
+  it('maps the Vercel ISR root path /index to /', () => {
+    expect(normalizePathname('/index')).toBe('/');
+    expect(titleForPath(normalizePathname('/index'))).toBe('Home');
+  });
+
+  it('treats a missing pathname as /', () => {
+    expect(normalizePathname(null)).toBe('/');
+    expect(normalizePathname(undefined)).toBe('/');
+    expect(normalizePathname('')).toBe('/');
+  });
+
+  it('leaves every other path unchanged', () => {
+    expect(normalizePathname('/')).toBe('/');
+    expect(normalizePathname('/vibenet/index')).toBe('/vibenet/index');
+    expect(normalizePathname('/snapshots')).toBe('/snapshots');
   });
 });
