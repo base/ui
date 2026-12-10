@@ -9,6 +9,7 @@ import { walletErrorMessage } from '../../../library/wallet';
 import { AddressAutocomplete, type AddressBookEntry } from '../../_shared/AddressAutocomplete';
 import type { Inclusion } from '../../_shared/inclusion';
 import { TransactionModal, type TxStep } from '../../_shared/TransactionModal';
+import { assertSufficientBalance } from '../lib/balance';
 import { amount, b20Abi, memoToBytes32 } from '../lib/protocol';
 import type { TokenInfo } from '../lib/types';
 import { ErrorNote, Field, Input } from './primitives';
@@ -19,6 +20,7 @@ export function TransferModule({
   open,
   onClose,
   token,
+  wallet,
   addressBook,
   onSend,
   inclusionFor,
@@ -26,6 +28,8 @@ export function TransferModule({
   open: boolean;
   onClose: () => void;
   token: TokenInfo | null;
+  /** The sending account; its balance is checked before the transfer is signed. */
+  wallet: Address | null;
   addressBook: AddressBookEntry[];
   onSend: (label: string, to: Address, data: Hex, action: string) => Promise<Hex | null>;
   /** Inclusion timing for a landed hash — which 200 ms block, how fast. */
@@ -54,20 +58,23 @@ export function TransferModule({
   };
 
   const submit = async () => {
-    if (!token) return;
+    if (!token || finalizing) return;
     setError(null);
+    // Busy through the balance read so a double click can't send twice.
+    setFinalizing(true);
     let data: Hex;
     try {
       const v = amount(value, token.decimals);
       if (v <= 0n) throw new Error('Enter an amount greater than zero.');
       if (!isAddress(to)) throw new Error('Paste a valid wallet address for the recipient.');
       data = encodeFunctionData({ abi: b20Abi, functionName: 'transferWithMemo', args: [to, v, memoToBytes32('')] });
+      if (wallet) await assertSufficientBalance(token, wallet, v);
     } catch (cause) {
       setError(walletErrorMessage(cause));
+      setFinalizing(false);
       return;
     }
     setStep('submitted');
-    setFinalizing(true);
     try {
       const hash = await onSend(`Send ${token.symbol}`, token.address, data, 'transfer');
       if (!hash) throw new Error('The transfer could not be sent.');

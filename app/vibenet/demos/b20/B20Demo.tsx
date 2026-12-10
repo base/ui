@@ -680,6 +680,7 @@ function B20DemoInner() {
         open={openModal === 'transfer'}
         onClose={closeModal}
         token={token}
+        wallet={wallet}
         addressBook={addressBook}
         onSend={send}
         inclusionFor={engine.inclusionFor}
@@ -690,6 +691,7 @@ function B20DemoInner() {
         open={openModal === 'memos'}
         onClose={closeModal}
         token={token}
+        wallet={wallet}
         addressBook={addressBook}
         onSend={send}
         inclusionFor={engine.inclusionFor}
