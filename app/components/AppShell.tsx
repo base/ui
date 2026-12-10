@@ -7,7 +7,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { AnimatePresence, easeOut, motion, useIsPresent, usePresenceData } from 'motion/react';
 import { Toaster } from 'sonner';
 
-import { getActiveParent, isChildActive, isTopNavActive, navActiveParent, navHighlightPath, NAV_ITEMS, NavIcon, titleForPath } from '../navigation';
+import { getActiveParent, isChildActive, isTopNavActive, navActiveParent, navHighlightPath, NAV_ITEMS, NavIcon, normalizePathname, titleForPath } from '../navigation';
 
 import { BLUE, BORDER, BRAND_BLUE, DISABLED, INK, MUTED, SELECTED } from '../theme';
 import { demoLabel, demoBreadcrumb } from '../vibenet/demos/catalogue';
@@ -418,7 +418,7 @@ type SidebarContentProps = {
 };
 
 function SidebarContent({ dark, onToggleTheme, onNavigate, hideBrand }: SidebarContentProps) {
-  const pathname = usePathname() || '/';
+  const pathname = normalizePathname(usePathname());
   // The nav follows the tapped href immediately instead of waiting for the router:
   // usePathname() only updates once the route commits, which left the pill and the
   // sub-nav slide sitting still for the whole navigation — the tap felt dead, then
@@ -680,7 +680,7 @@ function disableAnimation() {
 }
 
 export function AppShell({ children }: PropsWithChildren) {
-  const pathname = usePathname() || '/';
+  const pathname = normalizePathname(usePathname());
   const title = titleForPath(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const [drawerSlot, setDrawerSlot] = useState<HTMLElement | null>(null);
