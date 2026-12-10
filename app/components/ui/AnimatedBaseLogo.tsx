@@ -1,9 +1,11 @@
 'use client';
 
 import { stagger } from 'motion';
-import { AnimationSequence, useAnimate, useReducedMotion } from 'motion/react';
+import { AnimationSequence, useAnimate } from 'motion/react';
 import Link from 'next/link';
 import { CSSProperties, SVGProps, useCallback, useRef } from 'react';
+
+import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 /**
  * The animated Base logo from base.org: hovering the square splits it into four
@@ -69,7 +71,7 @@ type AnimatedBaseLogoProps = BaseMarkProps & {
 
 export function AnimatedBaseLogo({ size = 28, color, href = '/' }: AnimatedBaseLogoProps) {
   const [scope, animate] = useAnimate();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const isAnimating = useRef(false);
   const firstTimelineCompleted = useRef(false);
   const secondTimelineRunning = useRef(false);
