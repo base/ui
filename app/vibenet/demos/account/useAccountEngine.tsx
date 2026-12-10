@@ -57,6 +57,7 @@ import {
 } from '../_shared/receiptWatcher';
 import { connectJsonRpcStream } from '../validity/lib/stream';
 import { estimateTxGas, getDemoChain } from './library/chains';
+import { faucetErrorReason } from './library/faucetError';
 import { buildPhases, type CallRow, newCallRow, safeGasLimit, valueBearingCallCount } from './library/calls';
 import type { StoredAccount } from './library/model';
 import { requiredTokenAmount } from './library/payer';
@@ -299,8 +300,8 @@ function useAccountEngineCore() {
       } else {
         toast.error("Top up didn't go through — Vibenet may be down for maintenance. Please try again shortly.");
       }
-    } catch {
-      toast.error('Top up failed');
+    } catch (err) {
+      toast.error('Top up failed', { description: faucetErrorReason(err) });
     } finally {
       setFaucetBusy(null);
     }
@@ -309,7 +310,9 @@ function useAccountEngineCore() {
   const autoFundNewAccount = (address: Address) => {
     void fundAccount(address)
       .then(() => toast.success('New account funded from the faucet'))
-      .catch(() => toast.error('Auto top-up failed — use Top Up to retry'));
+      .catch((err) =>
+        toast.error('Auto top-up failed — use Top Up to retry', { description: faucetErrorReason(err) }),
+      );
   };
 
   const nextSignerLabel = () => `${KIND_LABEL.k1} ${signers.length + 1}`;
