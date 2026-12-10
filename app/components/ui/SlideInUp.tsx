@@ -1,7 +1,9 @@
 'use client';
 
 import type { PropsWithChildren } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+
+import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 type SlideInUpProps = PropsWithChildren<{
   index?: number;
@@ -25,7 +27,7 @@ export function SlideInUp({
   className,
   children,
 }: SlideInUpProps) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
 
   if (reducedMotion) return <div className={className}>{children}</div>;
 
